@@ -46,6 +46,7 @@ class RunDetail(RunOut):
 def list_runs(
     index: Annotated[IndexService, Depends(get_index)],
     limit: Annotated[int, Query(ge=1, le=200)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[RunOut]:
     return [
         RunOut(
@@ -57,7 +58,7 @@ def list_runs(
             redacted=r.redacted,
             dropped_steps=r.dropped_steps,
         )
-        for r in index.list_runs(limit)
+        for r in index.list_runs(limit, offset)
     ]
 
 
