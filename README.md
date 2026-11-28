@@ -6,6 +6,54 @@ An MCP-native proxy sits between an AI agent and its tool servers and records
 every tool call and result. Recordings are stored like git objects
 (content-addressed, SHA-256), and a git-style CLI works with them.
 
+## Try it in a minute
+
+No model, database or network needed. The script imports a committed recording of a
+coding agent fixing a bug, then walks through the main commands:
+
+```
+uv sync
+uv run python examples/demo.py
+```
+
+Real output from that script (trimmed):
+
+```
+$ agentgit stats ac6e3c34b7a3
+run ac6e3c34b7a3: 5 steps, 1874 ms in calls, 0 failed
+  tool                     calls errors  mean ms  max ms  total ms
+  server/discover              1      0   1843.0    1843      1843
+  write_file                   1      0     16.0      16        16
+
+$ agentgit fork ac6e3c34b7a3 --at 4 --result '{"content": [{"type": "text", "text": "disk full"}], "isError": true}'
+$ agentgit diff ac6e3c34b7a3 5ef122add22c
+4 leading step(s) are the same objects; first difference at step 4
+  ~ [4/4] tools/call write_file
+      result.content[0].text
+        - "wrote 32 characters to calc.py"
+        + "disk full"
+
+$ agentgit ci run examples/agent-ci
+| coding agent fixes add | PASS | 5/5 recorded steps served, 0 divergence(s) | 9.3s |
+```
+
+## How it fits together
+
+```
+agent ──MCP──> agentgit record ──MCP──> real tool server      (recording)
+                    │
+                    └─> content-addressed object store (+ Postgres index)
+
+agent ──MCP──> agentgit replay  (answers from a recording)    (replay, CI, chaos)
+                    └─> reads the same object store
+
+API (FastAPI) + UI (Next.js) read the store and index: list, step detail, diff, stats
+```
+
+A run is a list of steps; a step is a request plus its result, stored by the
+SHA-256 of its content. Two runs that share a prefix share those objects, which
+is why fork and diff are cheap and exact.
+
 ## Status
 
 Working today:
