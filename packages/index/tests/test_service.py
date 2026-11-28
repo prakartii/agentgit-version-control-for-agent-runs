@@ -108,3 +108,18 @@ def test_index_stores_outcome_timings_and_completeness(engine: Engine) -> None:
         assert row is not None and (row.method, row.outcome) == ("tools/call", "no_response")
         timing = session.scalars(select(RunStepRow).where(RunStepRow.run_id == run_id)).one()
         assert (timing.started_at_ms, timing.duration_ms) == (1000, 25)
+
+
+def test_list_runs_pages_without_repeating_or_skipping(engine: Engine) -> None:
+    repo = Repository(MemoryStore())
+    index = IndexService(engine, repo)
+    ids = [build_run(repo, tool=f"t{i}") for i in range(5)]
+    for run_id in ids:
+        index.index_run(run_id)
+    everything = [r.id for r in index.list_runs(limit=10)]
+    paged = [r.id for r in index.list_runs(limit=2, offset=0)]
+    paged += [r.id for r in index.list_runs(limit=2, offset=2)]
+    paged += [r.id for r in index.list_runs(limit=2, offset=4)]
+    assert sorted(everything) == sorted(ids)
+    assert paged == everything
+    assert index.list_runs(limit=2, offset=5) == []

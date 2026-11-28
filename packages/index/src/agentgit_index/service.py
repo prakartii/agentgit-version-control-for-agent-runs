@@ -109,9 +109,7 @@ class IndexService:
             return ref
         with Session(self._engine) as session:
             # Escape LIKE wildcards so user input is matched literally.
-            escaped = (
-                name_or_prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            )
+            escaped = name_or_prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             ids = session.scalars(
                 select(RunRow.id).where(RunRow.id.like(escaped + "%", escape="\\")).limit(2)
             ).all()
@@ -119,11 +117,14 @@ class IndexService:
             raise ValueError(f"ambiguous run id prefix: {name_or_prefix}")
         return ids[0] if ids else None
 
-    def list_runs(self, limit: int = 20) -> list[RunSummary]:
+    def list_runs(self, limit: int = 20, offset: int = 0) -> list[RunSummary]:
         """Most recently indexed runs first (the data behind ``agentgit log``)."""
         with Session(self._engine) as session:
             runs = session.scalars(
-                select(RunRow).order_by(RunRow.indexed_at.desc(), RunRow.id).limit(limit)
+                select(RunRow)
+                .order_by(RunRow.indexed_at.desc(), RunRow.id)
+                .limit(limit)
+                .offset(offset)
             ).all()
             return [self._summary(session, r) for r in runs]
 
