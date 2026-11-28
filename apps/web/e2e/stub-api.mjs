@@ -40,7 +40,12 @@ createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
   const parts = url.pathname.split("/").filter(Boolean);
   if (url.pathname === "/health") return send(res, 200, { status: "ok" });
-  if (url.pathname === "/runs") return send(res, 200, Object.values(runs).map(({ steps, fork_step, ...r }) => r));
+  if (url.pathname === "/runs") {
+    const limit = Number(url.searchParams.get("limit") ?? 20);
+    const offset = Number(url.searchParams.get("offset") ?? 0);
+    const rows = Object.values(runs).map(({ steps, fork_step, ...r }) => r);
+    return send(res, 200, rows.slice(offset, offset + limit));
+  }
   if (url.pathname === "/diff") return send(res, 200, diff);
   if (parts[0] === "runs" && runs[parts[1]]) {
     if (parts[2] === "stats") return send(res, 200, stats(parts[1]));

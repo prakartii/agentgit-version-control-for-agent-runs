@@ -45,3 +45,4 @@ summary { cursor: pointer; }
 .add { color: var(--add); }
 .del { color: var(--del); }
 @media (max-width: 600px) { main { padding: 12px; } th:nth-child(n+4), td:nth-child(n+4) { display: none; } }
+.pager { display: flex; gap: 16px; align-items: baseline; margin-top: 12px; }

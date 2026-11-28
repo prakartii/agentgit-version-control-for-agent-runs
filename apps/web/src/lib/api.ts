@@ -96,7 +96,10 @@ async function get<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export const listRuns = () => get<Run[]>("/runs?limit=100");
+export const PAGE_SIZE = 25;
+// Asks for one extra row so the page can tell whether a next page exists.
+export const listRuns = (page: number) =>
+  get<Run[]>(`/runs?limit=${PAGE_SIZE + 1}&offset=${(page - 1) * PAGE_SIZE}`);
 export const getRun = (id: string) => get<RunDetail>(`/runs/${encodeURIComponent(id)}`);
 export const getStep = (id: string, position: number) =>
   get<StepFull>(`/runs/${encodeURIComponent(id)}/steps/${position}`);

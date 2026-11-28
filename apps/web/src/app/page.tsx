@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listRuns, type Run } from "@/lib/api";
+import { listRuns, PAGE_SIZE, type Run } from "@/lib/api";
 import { ErrorBox } from "./error-box";
 
 function StatusBadge({ run }: { run: Run }) {
@@ -11,12 +11,24 @@ function StatusBadge({ run }: { run: Run }) {
   );
 }
 
-export default async function Home() {
-  let runs: Run[];
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: raw } = await searchParams;
+  const parsed = Number(raw ?? "1");
+  const page = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
+  let fetched: Run[];
   try {
-    runs = await listRuns();
+    fetched = await listRuns(page);
   } catch (e) {
     return <ErrorBox error={e} />;
+  }
+  const runs = fetched.slice(0, PAGE_SIZE);
+  const hasNext = fetched.length > PAGE_SIZE;
+  if (runs.length === 0 && page > 1) {
+    return <p className="muted">No runs on this page. <Link href="/">Back to the first page</Link>.</p>;
   }
   if (runs.length === 0) {
     return <p className="muted">No runs yet. Record one with <code>agentgit record</code>.</p>;
@@ -46,6 +58,11 @@ export default async function Home() {
           ))}
         </tbody>
       </table>
+      <p className="pager">
+        {page > 1 && <Link href={`/?page=${page - 1}`}>Newer</Link>}
+        <span className="muted">Page {page}</span>
+        {hasNext && <Link href={`/?page=${page + 1}`}>Older</Link>}
+      </p>
     </>
   );
 }

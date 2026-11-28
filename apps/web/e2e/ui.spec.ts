@@ -43,3 +43,16 @@ test("an unknown run shows the API's message instead of crashing", async ({ page
   await page.goto("/runs/does-not-exist");
   await expect(page.getByText("no run matches 'does-not-exist'")).toBeVisible();
 });
+
+test("a page past the end says so and links back", async ({ page }) => {
+  await page.goto("/?page=9");
+  await expect(page.getByText("No runs on this page")).toBeVisible();
+  await page.getByRole("link", { name: "Back to the first page" }).click();
+  await expect(page.getByRole("heading", { name: "Runs" })).toBeVisible();
+});
+
+test("a garbage page number falls back to the first page", async ({ page }) => {
+  await page.goto("/?page=abc");
+  await expect(page.getByRole("heading", { name: "Runs" })).toBeVisible();
+  await expect(page.getByText("Page 1")).toBeVisible();
+});
