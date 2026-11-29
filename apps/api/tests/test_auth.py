@@ -12,7 +12,7 @@ from agentgit_api.main import app
 class _EmptyIndex:
     """Stands in for the database so these tests never open a connection."""
 
-    def list_runs(self, limit: int) -> list[object]:
+    def list_runs(self, limit: int, offset: int = 0) -> list[object]:
         return []
 
 
