@@ -30,7 +30,11 @@ A single run each, so treat the figures as rough.
   which is slow on Windows. I have not profiled it. Re-writing
   existing content is fast because the object is detected and skipped, which is
   the common case for repeated tool results.
-- Replay reads each step and its blobs from disk. There is no cache yet.
+- Replay reads each step and its blobs from disk. I tried caching result-blob
+  reads in the engine: three runs gave about 1555 and 1602 requests/s against a
+  1527 baseline, which is within run-to-run noise, so I did not keep it. In this
+  benchmark each step is served once, so a cache never gets a hit. Whether it
+  helps when the same result is served repeatedly is not measured.
 
 ## What is not measured
 
