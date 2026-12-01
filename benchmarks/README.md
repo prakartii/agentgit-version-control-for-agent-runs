@@ -31,10 +31,11 @@ A single run each, so treat the figures as rough.
   existing content is fast because the object is detected and skipped, which is
   the common case for repeated tool results.
 - Replay reads each step and its blobs from disk. I tried caching result-blob
-  reads in the engine: three runs gave about 1555 and 1602 requests/s against a
-  1527 baseline, which is within run-to-run noise, so I did not keep it. In this
-  benchmark each step is served once, so a cache never gets a hit. Whether it
-  helps when the same result is served repeatedly is not measured.
+  reads in the engine. Three runs gave 1555, 1602 and 3315 requests/s against a
+  1527 baseline taken once. That spread is as large as any gain, so this
+  benchmark cannot tell whether the cache helps; I did not keep it. In this
+  benchmark each step is served once, so a cache never gets a hit. A fair test
+  needs several runs of each variant and a comparison of medians.
 
 ## What is not measured
 
